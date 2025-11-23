@@ -92,7 +92,13 @@ class Database:
         """
             This method edit existing expense...
         """
-        pass
+        try:
+            with sqlite3.connect(self.dbPath) as c:
+                pass
+            
+        except Exception as e:
+            print(f"ERROR: {e}")
+            return {"status":"ok"}
 
     def delete_expense(self, id: int):
         """
