@@ -48,6 +48,5 @@ def delete_expense(id: int):
     return status
 
     
-
 if __name__ == "__main__":
     mcp.run()
