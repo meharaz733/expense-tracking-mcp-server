@@ -1,5 +1,8 @@
 import sqlite3
 import os
+from typing import List
+from typing import Tuple
+from typing import Union
 
 
 DB_PATH = os.path.join(os.path.dirname(__file__), "expenses.db")
@@ -19,8 +22,8 @@ class Database:
                 """
                     CREATE TABLE IF NOT EXISTS expenses (
                         id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        date TEXT NOT NULL,
-                        amount REAL NOT NULL,
+                        date DATE NOT NULL,
+                        amount DECIMAL(18,2) NOT NULL,
                         category TEXT NOT NULL,
                         subcategory TEXT DEFAULT '',
                         description TEXT DEFAULT ''
@@ -48,36 +51,74 @@ class Database:
                     """,
                     (date, amount, category, subcategory, description)
                 )
-            return {"status": "ok"}
+            return {
+                "status": "success"
+            }
 
         except Exception as e:
 
             print(f"ERROR: {e}")
-            return {"status": "failed"}
+            return {
+                "status": "failed",
+                "message": "Databse connection Error."
+            }
         
 
     def list_expense(self,
                      start_date: str,
-                     end_date: str
+                     end_date: str,
+                     category: Union[List[str], None],
+                     subcategory: Union[List[str], None]
                  ):
         """
         Return the list of all the expenses or a specific category's expenses within a range...
         """
         try:
             with sqlite3.connect(self.dbPath) as c:
+                
                 cursor = c.cursor()
-                cursor.execute(
-                    """
+
+                query = """
                         SELECT * FROM expenses WHERE date BETWEEN ? AND ?
-                    """,
-                    (start_date, end_date)
+                    """
+                parameter = [start_date, end_date]
+
+                if category:
+                    lenth = len(category)
+                    substr = "?,"*lenth
+                    query = query + f" AND category IN ({substr[:-1]})"
+                    parameter.extend(category)
+
+                if subcategory:
+                    lenth = len(subcategory)
+                    substr = "?,"*lenth
+                    query = query + f" AND subcategory IN ({substr[:-1]})"
+                    parameter.extend(subcategory)
+
+                query = query + " ORDER BY id ASC"
+
+                cursor.execute(
+                    query,
+                    parameter
                 )
-                return cursor.fetchall()
+
+                rows = cursor.fetchall()
+                columns = [col[0] for col in cursor.description]
+
+                data = [dict(zip(columns, row)) for row in rows]
+                
+                return {
+                    "status":"ok",
+                    "data":data
+                }
             
         except Exception as e:
             print(f"ERROR: {e}")
 
-            return None
+            return {
+                "status":"failed",
+                "message":"Databse Connection Error"
+            }
 
 
     def edit_expense(

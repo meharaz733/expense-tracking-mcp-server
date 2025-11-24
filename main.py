@@ -1,5 +1,6 @@
 from fastmcp import FastMCP
 from database.database import Database
+from typing import List
 
 mcp = FastMCP(name = "expense-tracker")
 
@@ -8,7 +9,7 @@ db = Database()
 @mcp.tool
 def add_expenses(date: str, amount: float, category: str, subcategory: str = "", description: str = ""):
     """
-        This tool add new entry into database...
+        This tool add new entity into database...
         
         date: date of the expense. The date formate must be YYYY-MM-DD.
         amount: amount that user expense.
@@ -27,12 +28,20 @@ def add_expenses(date: str, amount: float, category: str, subcategory: str = "",
 
 
 @mcp.tool
-def list_expense(st_date: str, en_date: str):
+def list_expense(start_date: str, end_date: str, category: List[str]=None, subcategory: List[str]=None):
     """
-        This tool return all list of the expenses within inclusive date range..
+        This tool return all of the list of the expenses within inclusive date range..It also filter by categories and subcategories if you want.
+
         This tool required a start date and an end date with format YYYY-MM-DD..
+        category: list of category(e.g: [category1, category2]), not required.
+        subcategory: list of subcategory(e.g: [subcategory1, subcategory2]), not required.
     """
-    ans = db.list_expense(start_date=st_date, end_date=en_date)
+    ans = db.list_expense(
+                          start_date=start_date,
+                          end_date=end_date,
+                          category=category,
+                          subcategory=subcategory
+                      )
 
     return ans
 
