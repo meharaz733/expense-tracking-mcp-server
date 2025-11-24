@@ -1,7 +1,7 @@
 from fastmcp import FastMCP
 from database.database import Database
 from Resource.categories import categories
-from typing import List
+from schema.data_model import ListExpenseParams
 
 mcp = FastMCP(name = "expense-tracker")
 
@@ -17,8 +17,6 @@ def add_expenses(date: str, amount: float, category: str, subcategory: str = "",
         category: category of the expense.
         subcategory: sub category of the expense.
         description: A short description about the expense,(upto 10 words.)
-
-        NOTE: Category and subcategory store as resources.
     """
     status = db.add_expense(
                         date=date,
@@ -31,19 +29,44 @@ def add_expenses(date: str, amount: float, category: str, subcategory: str = "",
 
 
 @mcp.tool
-def list_expense(start_date: str, end_date: str, category: List[str]=None, subcategory: List[str]=None):
+def list_expense(data: ListExpenseParams):
     """
         This tool return all of the list of the expenses within inclusive date range..It also filter by categories and subcategories if you want.
+        
 
-        This tool required a start date and an end date with format YYYY-MM-DD..
-        category: list of category(e.g: [category1, category2]), not required.
-        subcategory: list of subcategory(e.g: [subcategory1, subcategory2]), not required.
+        Required parameters are start_date and end_date with format YYYY-MM-DD..
+        Non-required parameters are category and subcategory.
+        category: list of category(e.g: [category1, category2]).
+        subcategory: list of subcategory(e.g: [subcategory1, subcategory2]).
+
+        data can be:
+        {
+            "start_date":"2002-01-02",
+            "end_date":"2010-01-02"
+        },
+        {
+            "start_date":"2002-01-02",
+            "end_date":"2010-01-02",
+            "category":["food", "transport"]
+        },
+        {
+            "start_date":"2002-01-02",
+            "end_date":"2010-01-02",
+            "subcategory":["icecrime", "other"]
+        }
+        or
+        {
+            "start_date":"2002-01-02",
+            "end_date":"2010-01-02",
+            "category":["food", "transport"],
+            "subcategory":["icecrime", "other"]
+        }
     """
     ans = db.list_expense(
-                          start_date=start_date,
-                          end_date=end_date,
-                          category=category,
-                          subcategory=subcategory
+                          start_date=data.start_date,
+                          end_date=data.end_date,
+                          category=data.category,
+                          subcategory=data.subcategory
                       )
 
     return ans
@@ -62,8 +85,9 @@ def delete_expense(id: int):
 @mcp.resource("expense://categories", description="Total list of the categories and subcategories.", mime_type="application/json")
 def category_list():
     return categories()
-    
+
+
 if __name__ == "__main__":
-    #comment on of them based on your need
+    #comment one of them based on your need
     mcp.run(transport="http", host="0.0.0.0", port=8000)#for remote
     # mcp.run() #for local
