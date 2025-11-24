@@ -64,4 +64,6 @@ def category_list():
     return categories()
     
 if __name__ == "__main__":
-    mcp.run()
+    #comment on of them based on your need
+    mcp.run(transport="http", host="0.0.0.0", port=8000)#for remote
+    # mcp.run() #for local
