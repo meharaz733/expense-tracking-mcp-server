@@ -1,5 +1,6 @@
 from fastmcp import FastMCP
 from database.database import Database
+from Resource.categories import categories
 from typing import List
 
 mcp = FastMCP(name = "expense-tracker")
@@ -9,13 +10,15 @@ db = Database()
 @mcp.tool
 def add_expenses(date: str, amount: float, category: str, subcategory: str = "", description: str = ""):
     """
-        This tool add new entity into database...
+        This tool add new expense into database...
         
         date: date of the expense. The date formate must be YYYY-MM-DD.
         amount: amount that user expense.
         category: category of the expense.
         subcategory: sub category of the expense.
         description: A short description about the expense,(upto 10 words.)
+
+        NOTE: Category and subcategory store as resources.
     """
     status = db.add_expense(
                         date=date,
@@ -56,6 +59,9 @@ def delete_expense(id: int):
 
     return status
 
+@mcp.resource("expense://categories", description="Total list of the categories and subcategories.", mime_type="application/json")
+def category_list():
+    return categories()
     
 if __name__ == "__main__":
     mcp.run()

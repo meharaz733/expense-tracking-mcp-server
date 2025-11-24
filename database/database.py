@@ -1,7 +1,6 @@
 import sqlite3
 import os
 from typing import List
-from typing import Tuple
 from typing import Union
 
 
@@ -95,7 +94,7 @@ class Database:
                     query = query + f" AND subcategory IN ({substr[:-1]})"
                     parameter.extend(subcategory)
 
-                query = query + " ORDER BY id ASC"
+                query += " ORDER BY id ASC"
 
                 cursor.execute(
                     query,
@@ -139,7 +138,10 @@ class Database:
             
         except Exception as e:
             print(f"ERROR: {e}")
-            return {"status":"ok"}
+            return {
+                "status":"ok",
+                "message": "Database Connection Error."
+            }
 
     def delete_expense(self, id: int):
         """
@@ -154,9 +156,15 @@ class Database:
                     """,
                     (id, )
                 )
-            return {"status":"ok"}
+            return {
+                "status":"success",
+                "message": "Item Deleted successfully."
+            }
             
         except Exception as e:
             print(f"ERROR: {e}")
 
-            return {"status":"failed"}
+            return {
+                "status":"failed",
+                "message": "Database Connection Error."
+            }
